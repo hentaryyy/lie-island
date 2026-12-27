@@ -4,6 +4,7 @@
 <title>Lie Island · Остров лжи</title>
 <meta name="description" content="Остров лжи. Поверните игровую коробку, откройте крышку и рассмотрите карты, фишки и фигурку Губителя.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111e2d'/%3E%3Cpath d='M16 1 Q17 15 29 16Q17 17 16 31Q15 17 3 16Q15 15 16 1' fill='%23f6d98a'/%3E%3C/svg%3E">
+<link rel="preload" href="island.glb" as="fetch" crossorigin>
 <style>
 @font-face{font-family:Golos;src:url('golos.ttf');font-weight:100 900}
 *{box-sizing:border-box}body{--ink:#111e2d;--gold:#f6d98a;--cream:#fcf4df;--sea:#235055;margin:0;color:var(--ink);background:#eeeade;font:16px Golos,Arial,sans-serif}
@@ -13,7 +14,7 @@ header img{width:100%;display:block;max-width:290px;margin:auto}header{text-alig
 .eyebrow{letter-spacing:.3em;font-size:12px;font-weight:650;color:var(--gold);text-transform:uppercase;display:flex;align-items:center;gap:14px;margin:0 0 14px;justify-content:center}
 .eyebrow:before,.eyebrow:after{content:'';flex:1;background:#e4bf70;height:1px}
 .meta{color:#d5d9d4;font-size:14px;word-spacing:.06em;margin:19px 0 0}
-nav{display:grid;gap:8px}button,a{color:inherit;font:inherit;cursor:pointer;touch-action:manipulation;transition:background .16s,color .16s}
+nav{display:grid;gap:8px}button,a{color:inherit;font:inherit;cursor:pointer;touch-action:manipulation;transition:background-color .18s,color .18s,border-color .18s,opacity .18s,transform .22s cubic-bezier(.2,.72,.21,1)}
 button{border:0;background:none;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:6px;min-height:44px}
 nav button{font-size:16px;justify-content:start;padding:12px 10px;border-bottom:1px solid #ffffff24;border-radius:0}
 nav button:before{content:'✦';color:#80ada6;margin-right:5px;font-size:14px}
@@ -41,6 +42,29 @@ aside header,.hint{display:none}section:before{content:'ОСТРОВ ЛЖИ';pos
 body.render main{display:block}body.render section{height:100%}body.render aside,body.render .toolbar{display:none}
 
 [hidden]{display:none!important}
+/* Movement between the states above. No rule here changes how a state looks. */
+#layers:before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:var(--w,0);transform:translateX(var(--x,0));border-radius:6px;background:var(--sea);transition:transform .36s cubic-bezier(.3,.8,.25,1),width .36s cubic-bezier(.3,.8,.25,1)}
+#layers.still:before{transition:none}
+nav button:before{transition:transform .4s cubic-bezier(.2,.72,.21,1),color .18s}
+@media(hover:hover){nav button:hover:before,nav button.over:before{transform:rotate(90deg) scale(1.12)}}
+button:active{transform:scale(.96);transition-duration:.18s,.18s,.18s,.18s,.07s}
+nav button:active{transform:translateX(3px)}
+#lid:active,#flat:active{transform:scale(.985)}
+.toolbar button:active{transform:scale(.92)}
+#home:active{transform:scale(.97)}
+dialog:not(#inspect){transition:opacity .26s,transform .32s cubic-bezier(.2,.72,.21,1),display .32s allow-discrete,overlay .32s allow-discrete;opacity:0;transform:translateY(18px) scale(.975)}
+dialog:not(#inspect)::backdrop{transition:opacity .28s,display .32s allow-discrete,overlay .32s allow-discrete;opacity:0}
+dialog:not(#inspect)[open],dialog:not(#inspect)[open]::backdrop{opacity:1;transform:none}
+@starting-style{dialog:not(#inspect)[open]{opacity:0;transform:translateY(18px) scale(.975)}dialog:not(#inspect)[open]::backdrop{opacity:0}}
+#inspect::backdrop{opacity:var(--veil,1)}
+#inspect header,#inspect footer{opacity:var(--chrome,1);position:relative;z-index:2}
+#inspect.flying #paperView{overflow:visible}
+#inspect.zooming #paperView{overflow:hidden}
+#inspect.flying #piece,#inspect.flying #stage,#inspect.flying .volume{will-change:transform}
+#inspect:not(.enlarged) #piece{touch-action:pan-y pinch-zoom}
+#piece{user-select:none;-webkit-user-drag:none}
+#stage{touch-action:none}#stage:active{cursor:grabbing}
+#stage.sliding{-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
 #upper,#lower{display:grid;gap:3px}
 #upper button,#lower button{padding:10px 4px;justify-content:space-between}
 #upper span,#lower span{margin-left:auto;color:#bed3d0;font-size:14px;font-variant-numeric:tabular-nums}
@@ -49,7 +73,8 @@ nav button.over{color:var(--gold);background:#ffffff0d}
 #layers{position:absolute;top:18px;left:50%;transform:translateX(-50%);display:flex;gap:2px;white-space:nowrap;background:#fffdf6ed;padding:4px;box-shadow:0 6px 20px #20242a14;border-radius:10px}
 #layers button{font-size:14px;font-weight:560;padding:0 16px;min-height:40px}
 #layers button:hover{background:#e2eee8}
-#layers button[aria-pressed=true]{color:var(--cream);background:var(--sea)}
+#layers button{position:relative}
+#layers button[aria-pressed=true]{color:var(--cream);background:none}
 #inspect{background:none;color:var(--cream);width:100%;max-width:none;max-height:none;height:100dvh;border-radius:0;overflow:hidden}
 #inspect[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;align-content:center;justify-items:center;gap:10px;padding:12px}
 #inspect::backdrop{background:radial-gradient(ellipse at 50% 40%,#23434a,#081421)}
@@ -98,6 +123,48 @@ nav button.over{color:var(--gold);background:#ffffff0d}
 }
 @media(max-height:440px) and (orientation:landscape){#upper button:before{display:none}}
 body.render #layers{display:none}
+#inspect.book header,#inspect.book footer{width:min(100%,1080px)}
+#inspect button:disabled{opacity:.3;cursor:default;background:none}
+#inspect #counter{white-space:nowrap;font-variant-numeric:tabular-nums;color:#f3e7c9}
+#inspect.book footer button{font-size:25px;min-width:52px}
+#reader{display:grid;place-items:center;position:relative;width:100%;height:100%;touch-action:none;user-select:none;flex:none;cursor:grab}
+#reader:active{cursor:grabbing}
+.volume{position:relative;width:calc(var(--page)*2);height:var(--height);filter:drop-shadow(0 11px 12px #020e1875)}
+.single .volume{width:var(--page)}
+.single[data-turn=turning] .volume{clip-path:inset(-10% 0)}
+#binding{height:100%;position:absolute;left:50%;top:0;width:0}
+#leaf{position:absolute;top:-14%;left:calc(-1.2*var(--page));width:calc(2.4*var(--page));height:128%;pointer-events:none}
+.page{position:absolute;top:0;width:var(--page);height:100%;background:#fffcf5;overflow:hidden;
+ box-shadow:0 1px #b8ac94,0 2px #f7eedc,0 3px #a6987e,0 4px #dbcfb3,0 5px 5px #0f172865}
+.page img{width:100%;height:100%;pointer-events:none}
+#verso{right:0;border-radius:4px 0 0 3px;--direction:to left;box-shadow:calc(-1*var(--depth)) 3px #d4c7a8,-1px 5px 4px #10141c66}
+#recto{left:0;border-radius:0 4px 3px 0;--direction:to right}
+.page:after,.page:before{content:"";position:absolute;inset:0;pointer-events:none}
+.page:after{background:linear-gradient(var(--direction),#28170654,#4f392324 1.4%,#7d613412 4.5%,#fff5d900 10%)}
+.page.cover:after{background:linear-gradient(var(--direction),#39220c40,#88653b14 1%,#fff9 1.5%,transparent 3%)}
+.page:before{background:linear-gradient(var(--direction),#241b17,transparent 90%);opacity:var(--shade,0)}
+#contentsMenu{position:relative;display:flex;align-items:center;justify-content:center;gap:12px;max-width:100%;min-height:44px;text-align:center;padding:0 8px;font-size:15px}
+#contentsMenu:after{content:"";width:6px;height:6px;flex:none;transform:rotate(45deg);border-right:1.6px solid var(--gold);border-bottom:1.6px solid var(--gold);margin-top:-4px}
+#contentsMenu:hover{color:var(--gold)}
+#contentsMenu:focus-within{outline:2px solid var(--gold)}
+#chapters{opacity:0;cursor:pointer;position:absolute;inset:0;max-width:100%;width:100%;font:16px Golos,Arial,sans-serif}
+#inspect.book:not(.enlarged) #paperView{overflow:hidden}
+#inspect.book.enlarged #piece{width:clamp(640px,85vw,1260px);box-shadow:none}
+#inspect.enlarged #paperView{scrollbar-color:#d6bb80 #132834}
+#inspect:not(.paper) #piece{box-shadow:0 1px #e6d9bb,0 3px #4c4032,0 18px 34px #020c18a6}
+@media(max-width:600px){
+ #inspect[open]{padding:10px 8px;gap:6px}
+ #inspect #contentsMenu{font-size:14px;gap:7px;padding:0}
+ #inspect.book header{gap:5px}
+ #inspect.book header button{padding:0 6px}
+ #inspect.book #counter{font-size:12px}
+ #inspect.book footer button{min-width:44px}
+}
+@media(max-height:500px){
+ #inspect[open]{padding:4px 10px;gap:3px}
+ #inspect footer button,#inspect header button,#contentsMenu{min-height:36px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head>
 <body><main>
 <aside><header><p class="eyebrow">Остров лжи</p><img src="logo.svg" alt="Lie Island"><p class="meta">4 игрока　·　20–25 минут　·　12+</p></header>
@@ -113,7 +180,11 @@ body.render #layers{display:none}
 <dialog aria-label="Оборот крупно"><header><a href="back.png" target="_blank" rel="noopener">В полном размере ↗</a><button id="close">Закрыть ×</button></header><img src="back.png" alt="Описание игры и комплектность"></dialog>
 <dialog id="inspect" aria-labelledby="pieceTitle">
 <header><strong id="pieceTitle"></strong><span id="counter"></span><button id="magnify">Увеличить</button><button id="dismiss" aria-label="Вернуться к коробке">Закрыть ×</button></header>
-<div id="paperView"><img id="piece" alt=""><canvas hidden id="stage" aria-label="Трёхмерная модель предмета"></canvas></div>
-<footer><button id="prev" aria-label="Назад">←</button><span id="caption" aria-live="polite"></span><button id="next" aria-label="Вперёд">→</button></footer>
+<div id="paperView"><img id="piece" alt=""><div id="reader" hidden role="group">
+<div class="volume"><div id="binding">
+<div class="page" id="verso"></div><div class="page" id="recto"></div>
+<canvas id="leaf" aria-hidden="true" hidden></canvas></div></div></div>
+<canvas hidden id="stage" aria-label="Трёхмерная модель предмета"></canvas></div>
+<footer><button id="prev" aria-label="Назад">←</button><span id="caption" aria-live="polite"></span><label id="contentsMenu" hidden><span id="chapterName" aria-live="polite"></span><select id="chapters" aria-label="Оглавление книги"></select></label><button id="next" aria-label="Вперёд">→</button></footer>
 </dialog>
 <script src="viewer.js"></script></body></html>
