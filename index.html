@@ -2,7 +2,7 @@
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lie Island · Остров лжи</title>
-<meta name="description" content="Остров лжи. Поверните игровую коробку, откройте крышку и прочитайте описание игры.">
+<meta name="description" content="Остров лжи. Поверните игровую коробку, откройте крышку и рассмотрите карты, фишки и фигурку Губителя.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111e2d'/%3E%3Cpath d='M16 1 Q17 15 29 16Q17 17 16 31Q15 17 3 16Q15 15 16 1' fill='%23f6d98a'/%3E%3C/svg%3E">
 <style>
 @font-face{font-family:Golos;src:url('golos.ttf');font-weight:100 900}
@@ -39,15 +39,81 @@ aside header,.hint{display:none}section:before{content:'ОСТРОВ ЛЖИ';pos
 }
 @media(max-height:590px) and (orientation:landscape){main{grid-template-columns:230px 1fr}aside{padding:12px;gap:10px}aside header,.hint{display:none}nav{gap:1px}nav button,#lid{min-height:38px;padding:7px}#lid{margin-top:7px}.toolbar{right:10px;bottom:10px}.toolbar button{min-height:36px}}
 body.render main{display:block}body.render section{height:100%}body.render aside,body.render .toolbar{display:none}
+
+[hidden]{display:none!important}
+#upper,#lower{display:grid;gap:3px}
+#upper button,#lower button{padding:10px 4px;justify-content:space-between}
+#upper span,#lower span{margin-left:auto;color:#bed3d0;font-size:14px;font-variant-numeric:tabular-nums}
+nav button.over{color:var(--gold);background:#ffffff0d}
+.open nav>button:not(#lid),.open #flat,.open .hint:not(.insideHint),body:not(.open) .insideHint{display:none}
+#layers{position:absolute;top:18px;left:50%;transform:translateX(-50%);display:flex;gap:2px;white-space:nowrap;background:#fffdf6ed;padding:4px;box-shadow:0 6px 20px #20242a14;border-radius:10px}
+#layers button{font-size:14px;font-weight:560;padding:0 16px;min-height:40px}
+#layers button:hover{background:#e2eee8}
+#layers button[aria-pressed=true]{color:var(--cream);background:var(--sea)}
+#inspect{background:none;color:var(--cream);width:100%;max-width:none;max-height:none;height:100dvh;border-radius:0;overflow:hidden}
+#inspect[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;align-content:center;justify-items:center;gap:10px;padding:12px}
+#inspect::backdrop{background:radial-gradient(ellipse at 50% 40%,#23434a,#081421)}
+#inspect header,#inspect footer{width:min(100%,840px);display:flex;align-items:center;justify-content:space-between;gap:12px;background:none;padding:0}
+#inspect button{border:1px solid #fff3da55;min-width:44px}
+#inspect button:hover{background:#fff2}
+#pieceTitle{margin-right:auto;font-size:18px;color:var(--gold)}
+#counter{font-variant-numeric:tabular-nums}
+#caption{flex:1;text-align:center}
+#inspect footer button{font-size:22px}
+#paperView{min-height:0;width:100%;height:100%;display:flex;overflow:auto;overscroll-behavior:contain}
+#piece{margin:auto;flex:none;width:auto;height:auto;max-height:100%;max-width:100%;border-radius:4.7%;cursor:zoom-in;box-shadow:0 12px 30px #04091468}
+.paper #piece{border-radius:2px}
+#inspect.enlarged #piece{cursor:zoom-out;max-height:none;max-width:none;width:max(960px,110vw)}
+#stage{margin:auto;width:min(100%,840px);height:100%;max-height:100vw;cursor:grab}
+@media(max-width:760px) and (orientation:portrait){
+.open section:before{display:none}
+#upper,#lower{grid-column:1/4;grid-template-columns:repeat(3,1fr);gap:2px 6px}
+#upper button,#lower button{padding:4px 0;font-size:clamp(12px,3.55vw,15px);justify-content:center;gap:4px}
+#upper span,#lower span{display:none}
+#layers{top:12px}
+#layers button{font-size:13px;padding:0 10px}
+#lower{min-height:84px;align-items:center}
+}
+@media(max-height:710px) and (orientation:landscape){
+.open aside header,.open .hint{display:none}
+#layers{top:5px}
+#layers button{min-height:34px;padding:0 10px;font-size:13px}
+}
+@media(max-height:440px) and (orientation:landscape){
+#upper{grid-template-columns:1fr 1fr}
+#upper button{font-size:13px}
+#upper span{display:none}
+#layers button{font-size:12px;padding:0 6px}
+}
+@media(max-width:360px){
+ #layers button{padding:0 7px;font-size:12px}
+ #inspect header #magnify{padding:0 4px;font-size:12px}
+ #inspect #pieceTitle{font-size:13px}
+}
+@media(max-width:550px){
+#inspect header{gap:6px}
+#inspect button{padding:0 8px;font-size:13px}
+#pieceTitle{font-size:15px}
+#counter{font-size:13px}
+}
+@media(max-height:440px) and (orientation:landscape){#upper button:before{display:none}}
+body.render #layers{display:none}
 </style></head>
 <body><main>
 <aside><header><p class="eyebrow">Остров лжи</p><img src="logo.svg" alt="Lie Island"><p class="meta">4 игрока　·　20–25 минут　·　12+</p></header>
-<div><nav aria-label="Ракурсы"><button id="front">Лицевая сторона</button><button id="back">Оборот</button><button id="sides" title="Нажимайте повторно для смены стороны">Боковины</button><button id="lid" aria-pressed="false">Открыть крышку</button></nav>
+<div><nav aria-label="Коробка и компоненты"><button id="front">Лицевая сторона</button><button id="back">Оборот</button><button id="sides" title="Нажимайте повторно для смены стороны">Боковины</button><div id="upper" hidden></div><div id="lower" hidden></div><button id="lid" aria-pressed="false">Открыть крышку</button></nav>
 <button id="flat">Читать оборот крупно</button></div>
-<p class="hint">Вращайте коробку мышью или пальцем. Для приближения прокрутите колесо или разведите два пальца.</p></aside>
+<p class="hint">Вращайте коробку мышью или пальцем. Для приближения прокрутите колесо или разведите два пальца.</p><p class="hint insideHint">Нажмите на предмет, чтобы рассмотреть его. Кнопка «Под лотком» открывает поле, правила и памятки.</p></aside>
 <section><canvas aria-label="Модель коробки. Стрелки вращают, плюс и минус меняют масштаб." tabindex="0"></canvas>
 <img id="poster" hidden src="front.png" alt="Лицевая сторона"><div id="wait" role="status">Загружаем коробку…</div>
+<div id="layers" hidden role="group" aria-label="Содержимое коробки">
+<button id="tray">В лотке</button><button id="below">Под лотком</button><button id="both">Общий вид</button></div>
 <div class="toolbar"><button id="home">↺　Сбросить</button><button id="minus" aria-label="Отдалить">−</button><button id="plus" aria-label="Приблизить">+</button></div>
 </section></main>
 <dialog aria-label="Оборот крупно"><header><a href="back.png" target="_blank" rel="noopener">В полном размере ↗</a><button id="close">Закрыть ×</button></header><img src="back.png" alt="Описание игры и комплектность"></dialog>
+<dialog id="inspect" aria-labelledby="pieceTitle">
+<header><strong id="pieceTitle"></strong><span id="counter"></span><button id="magnify">Увеличить</button><button id="dismiss" aria-label="Вернуться к коробке">Закрыть ×</button></header>
+<div id="paperView"><img id="piece" alt=""><canvas hidden id="stage" aria-label="Трёхмерная модель предмета"></canvas></div>
+<footer><button id="prev" aria-label="Назад">←</button><span id="caption" aria-live="polite"></span><button id="next" aria-label="Вперёд">→</button></footer>
+</dialog>
 <script src="viewer.js"></script></body></html>
