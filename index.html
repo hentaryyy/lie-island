@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lie Island · Остров лжи</title>
+<meta name="description" content="Остров лжи. Поверните игровую коробку, откройте крышку и прочитайте описание игры.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111e2d'/%3E%3Cpath d='M16 1 Q17 15 29 16Q17 17 16 31Q15 17 3 16Q15 15 16 1' fill='%23f6d98a'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:Golos;src:url('golos.ttf');font-weight:100 900}
+*{box-sizing:border-box}body{--ink:#111e2d;--gold:#f6d98a;--cream:#fcf4df;--sea:#235055;margin:0;color:var(--ink);background:#eeeade;font:16px Golos,Arial,sans-serif}
+main{height:100vh;height:100dvh;display:grid;grid-template-columns:clamp(290px,26vw,400px) minmax(0,1fr)}
+aside{background:var(--ink);color:var(--cream);padding:clamp(20px,4vw,70px) clamp(22px,3vw,54px);display:flex;flex-direction:column;justify-content:space-between;overflow:auto;gap:26px}
+header img{width:100%;display:block;max-width:290px;margin:auto}header{text-align:center}
+.eyebrow{letter-spacing:.3em;font-size:12px;font-weight:650;color:var(--gold);text-transform:uppercase;display:flex;align-items:center;gap:14px;margin:0 0 14px;justify-content:center}
+.eyebrow:before,.eyebrow:after{content:'';flex:1;background:#e4bf70;height:1px}
+.meta{color:#d5d9d4;font-size:14px;word-spacing:.06em;margin:19px 0 0}
+nav{display:grid;gap:8px}button,a{color:inherit;font:inherit;cursor:pointer;touch-action:manipulation;transition:background .16s,color .16s}
+button{border:0;background:none;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:6px;min-height:44px}
+nav button{font-size:16px;justify-content:start;padding:12px 10px;border-bottom:1px solid #ffffff24;border-radius:0}
+nav button:before{content:'✦';color:#80ada6;margin-right:5px;font-size:14px}
+nav button:hover,nav button.active,nav button.active:before{color:var(--gold)}
+nav button:hover{background:#ffffff09}
+#lid{background:var(--gold);color:var(--ink);font-weight:650;justify-content:center;border-radius:5px;margin-top:16px;min-height:52px}
+#lid:before{display:none}#lid:hover{background:#ffe5a8}#flat{color:#f0d894;text-decoration:underline;text-underline-offset:5px;width:100%;font-size:15px}
+.hint{font-size:14px;color:#bed3d0;line-height:1.55;margin:0}
+section{position:relative;min-width:0;min-height:0;overflow:hidden;background:radial-gradient(ellipse at 42% 34%,#fffcf2,#eee8d9 68%,#ddd8ca)}
+canvas{height:100%;width:100%;display:block;cursor:grab;touch-action:none;outline-offset:-4px}canvas:active{cursor:grabbing}
+.toolbar{position:absolute;bottom:22px;right:24px;display:flex;align-items:center;gap:5px;padding:4px;background:#fffdf6de;border-radius:10px;box-shadow:0 5px 25px #20242a14}
+.toolbar button{font-size:23px;width:44px}.toolbar button:hover,dialog button:hover{background:#e2eee8}
+.toolbar #home{font-size:14px;font-weight:560;width:auto;padding:0 15px;border-right:1px solid #ccc9ba;border-radius:3px}
+#wait,#poster{position:absolute;inset:0;margin:auto;text-align:center;max-width:86%;max-height:80%;height:fit-content;pointer-events:none}
+#wait{background:#fffaf0;width:fit-content;padding:12px 16px}
+dialog{background:#f9f4e7;border:0;border-radius:9px;padding:0;width:min(96vw,1024px);color:var(--ink);max-height:96dvh}dialog::backdrop{background:#081421dd}
+dialog header{position:sticky;top:0;padding:6px 12px;display:flex;justify-content:space-between;align-items:center;background:#f9f4e7;gap:6px}
+dialog img{width:100%;display:block}dialog button{padding:0 12px;font-size:14px}dialog a{font-size:14px}
+@media(max-width:760px) and (orientation:portrait){
+main{display:flex;flex-direction:column-reverse}section{flex:1}aside{padding:15px 14px max(9px,env(safe-area-inset-bottom));display:block;overflow:visible}
+aside header,.hint{display:none}section:before{content:'ОСТРОВ ЛЖИ';position:absolute;top:6%;width:100%;text-align:center;letter-spacing:.24em;font-size:13px;font-weight:650;color:#235055;pointer-events:none}nav{grid-template-columns:1.6fr 1fr 1fr;gap:4px}nav button{padding:3px 1px 9px;justify-content:center;min-height:40px;font-size:clamp(12px,3.8vw,16px)}nav button:before{display:none}
+#lid{grid-column:1/4;margin:8px 0 0;min-height:44px}.toolbar{bottom:9px;right:10px}.toolbar button{min-height:38px}#flat{min-height:38px;font-size:14px}
+}
+@media(max-height:590px) and (orientation:landscape){main{grid-template-columns:230px 1fr}aside{padding:12px;gap:10px}aside header,.hint{display:none}nav{gap:1px}nav button,#lid{min-height:38px;padding:7px}#lid{margin-top:7px}.toolbar{right:10px;bottom:10px}.toolbar button{min-height:36px}}
+body.render main{display:block}body.render section{height:100%}body.render aside,body.render .toolbar{display:none}
+</style></head>
+<body><main>
+<aside><header><p class="eyebrow">Остров лжи</p><img src="logo.svg" alt="Lie Island"><p class="meta">4 игрока　·　20–25 минут　·　12+</p></header>
+<div><nav aria-label="Ракурсы"><button id="front">Лицевая сторона</button><button id="back">Оборот</button><button id="sides" title="Нажимайте повторно для смены стороны">Боковины</button><button id="lid" aria-pressed="false">Открыть крышку</button></nav>
+<button id="flat">Читать оборот крупно</button></div>
+<p class="hint">Вращайте коробку мышью или пальцем. Для приближения прокрутите колесо или разведите два пальца.</p></aside>
+<section><canvas aria-label="Модель коробки. Стрелки вращают, плюс и минус меняют масштаб." tabindex="0"></canvas>
+<img id="poster" hidden src="front.png" alt="Лицевая сторона"><div id="wait" role="status">Загружаем коробку…</div>
+<div class="toolbar"><button id="home">↺　Сбросить</button><button id="minus" aria-label="Отдалить">−</button><button id="plus" aria-label="Приблизить">+</button></div>
+</section></main>
+<dialog aria-label="Оборот крупно"><header><a href="back.png" target="_blank" rel="noopener">В полном размере ↗</a><button id="close">Закрыть ×</button></header><img src="back.png" alt="Описание игры и комплектность"></dialog>
+<script src="viewer.js"></script></body></html>
